@@ -1,0 +1,34 @@
+# Copy to /etc/llm-watchdog/config.yaml. Every key is optional except probes you want.
+interval_s: 30
+# host: gpu-node-01          # defaults to the system hostname
+disk_paths: ["/", "/var/lib/ollama"]
+cooldown_s: 900              # repeat a still-firing alert at most this often
+clear_after: 2               # clean cycles before an alert is resolved
+
+thresholds:
+  load_per_core: 1.5         # load1 divided by CPU count
+  mem_used_pct: 90
+  disk_used_pct: 90
+  host_temp_c: 85            # any /sys/class/thermal zone at or above this
+  gpu_temp_c: 83             # alert when above this (throttle region)
+  gpu_mem_pct: 92            # VRAM used / total, alert when above this
+  llm_latency_ms: 5000
+
+slack:
+  webhook_env: SLACK_WEBHOOK_URL   # webhook URL is read from this environment variable
+
+syslog:
+  address: /dev/log
+  facility: local3
+
+probes:
+  - name: ollama-local
+    kind: ollama
+    url: http://127.0.0.1:11434
+    model: llama3.2:1b
+    timeout_s: 15
+  - name: vllm-local
+    kind: vllm
+    url: http://127.0.0.1:8000
+    # model: omit to use the first model returned by /v1/models
+    timeout_s: 15
