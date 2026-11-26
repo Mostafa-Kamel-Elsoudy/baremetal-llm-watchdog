@@ -1,0 +1,26 @@
+[Unit]
+Description=Bare-metal LLM host watchdog
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=llm-watchdog
+Group=llm-watchdog
+WorkingDirectory=/opt/baremetal-llm-watchdog
+EnvironmentFile=-/etc/default/llm-watchdog
+ExecStart=/opt/baremetal-llm-watchdog/venv/bin/python -m watchdog --config /etc/llm-watchdog/config.yaml
+Restart=always
+RestartSec=5s
+MemoryMax=128M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# PrivateDevices is left off so nvidia-smi can reach /dev/nvidia*.
+
+[Install]
+WantedBy=multi-user.target
